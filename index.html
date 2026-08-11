@@ -1,0 +1,2612 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AI 内容生产系统 V1.1：覆盖采集、内容库、选题、创作、配图、排版和发布的交互原型。">
+  <meta name="theme-color" content="#17212b">
+  <title>AI内容生产系统 V1.1 原型</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f0f5f7;
+      --sidebar: #17212b;
+      --sidebar-muted: #93a3b5;
+      --text: #1d2733;
+      --muted: #66758a;
+      --line: #dfe7ee;
+      --line-strong: #cad5df;
+      --teal: #0f9f8f;
+      --teal-dark: #0b766c;
+      --blue: #2f6fed;
+      --coral: #e8564a;
+      --amber: #f3a421;
+      --green-soft: #e9f7f3;
+      --red-soft: #fff0ef;
+      --blue-soft: #edf4ff;
+      --amber-soft: #fff7e7;
+      --shadow: 0 18px 45px rgba(28, 44, 64, 0.08);
+      --radius: 8px;
+      --radius-sm: 6px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr) 316px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px 16px;
+      background: var(--sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 6px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #12b49f, #2f6fed);
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .brand-subtitle {
+      color: var(--sidebar-muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 7px;
+    }
+
+    .nav button {
+      width: 100%;
+      min-height: 42px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      color: #dce5ee;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .nav button:hover,
+    .nav button.active {
+      background: rgba(255, 255, 255, 0.11);
+      color: #fff;
+    }
+
+    .nav-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .nav-index {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      color: #dbe7ef;
+      flex: 0 0 auto;
+    }
+
+    .nav-count {
+      color: var(--sidebar-muted);
+      font-size: 12px;
+    }
+
+    .sidebar-note {
+      margin-top: auto;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.06);
+      color: #c3d1dd;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .workspace {
+      min-width: 0;
+      padding: 24px;
+    }
+
+    .topbar {
+      min-height: 76px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .page-kicker {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    h1 {
+      margin: 4px 0 6px;
+      font-size: 26px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn {
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      padding: 0 13px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 650;
+      font-size: 13px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(28, 44, 64, 0.08);
+      border-color: #b8c6d2;
+    }
+
+    .btn.primary {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .btn.blue {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn.danger {
+      border-color: #f0b0ab;
+      color: var(--coral);
+      background: #fff8f8;
+    }
+
+    .btn.ghost {
+      background: transparent;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .panel,
+    .card,
+    .modal-card,
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 750;
+      line-height: 1.3;
+    }
+
+    .panel-desc {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 3px;
+    }
+
+    .stat {
+      min-height: 116px;
+      padding: 17px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: grid;
+      align-content: space-between;
+      gap: 16px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .stat.teal {
+      background: var(--green-soft);
+    }
+
+    .stat.blue {
+      background: var(--blue-soft);
+    }
+
+    .stat.amber {
+      background: var(--amber-soft);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input,
+    .textarea,
+    .select {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .input,
+    .select {
+      min-height: 38px;
+      padding: 0 11px;
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 120px;
+      padding: 10px 11px;
+      line-height: 1.65;
+    }
+
+    .input:focus,
+    .textarea:focus,
+    .select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 159, 143, 0.14);
+    }
+
+    .search {
+      max-width: 320px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 26px;
+      border-radius: 6px;
+      padding: 0 9px;
+      background: var(--surface-soft);
+      color: #526275;
+      font-size: 12px;
+      font-weight: 650;
+      border: 1px solid transparent;
+    }
+
+    button.tag {
+      border: 1px solid var(--line);
+    }
+
+    button.tag.active {
+      background: var(--green-soft);
+      color: var(--teal-dark);
+      border-color: rgba(15, 159, 143, 0.35);
+    }
+
+    .rule-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f7f9fb;
+      gap: 4px;
+    }
+
+    .view-tab {
+      min-height: 30px;
+      border: 0;
+      border-radius: 6px;
+      padding: 0 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .view-tab.active {
+      background: #fff;
+      color: var(--teal-dark);
+      box-shadow: 0 4px 12px rgba(28, 44, 64, 0.08);
+    }
+
+    .rule-view {
+      margin-top: 14px;
+      min-height: 234px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfdff;
+      padding: 16px;
+    }
+
+    .rule-kv {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #edf1f5;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .rule-kv:last-child {
+      border-bottom: 0;
+    }
+
+    .rule-kv strong {
+      color: #39485a;
+    }
+
+    .rule-copy {
+      margin: 0;
+      white-space: pre-wrap;
+      color: #364558;
+      line-height: 1.75;
+      font-size: 13px;
+    }
+
+    .mini-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .mini-list li,
+    .version-row,
+    .source-row {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      padding: 10px;
+      color: #4d5d70;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .version-row,
+    .source-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .source-count {
+      font-weight: 850;
+      color: var(--teal-dark);
+    }
+
+    .tag-manager {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .inline-edit {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .tag .tag-action {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 5px;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.72);
+      color: inherit;
+      font-size: 12px;
+      line-height: 18px;
+    }
+
+    .config-area {
+      min-height: 154px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .choice-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .choice-input {
+      margin-top: 10px;
+      min-height: 76px;
+    }
+
+    .mode-rule-panel {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfdff;
+      padding: 14px;
+    }
+
+    .workflow-entry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .workflow-entry {
+      min-height: 96px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 13px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .content-list,
+    .row-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .content-card {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      display: grid;
+      gap: 10px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .content-card:hover,
+    .selectable:hover,
+    .selectable.active {
+      border-color: rgba(15, 159, 143, 0.45);
+      box-shadow: 0 12px 24px rgba(28, 44, 64, 0.07);
+    }
+
+    .content-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .content-title {
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 750;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .summary {
+      color: #445265;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .score {
+      width: 44px;
+      height: 32px;
+      border-radius: 7px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex: 0 0 auto;
+    }
+
+    .selectable {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px;
+      background: #fff;
+      text-align: left;
+      display: grid;
+      gap: 8px;
+    }
+
+    .selectable.active {
+      background: #fbfffe;
+    }
+
+    .selectable-title {
+      font-weight: 750;
+      line-height: 1.45;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mode-btn {
+      min-height: 58px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--text);
+      font-weight: 750;
+    }
+
+    .mode-btn.active {
+      border-color: var(--teal);
+      background: var(--green-soft);
+      color: var(--teal-dark);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: #425064;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .editor-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 0.92fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .markdown-editor {
+      min-height: 620px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .preview-wrap {
+      min-height: 620px;
+      overflow: auto;
+      background: #e9edf2;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px 18px;
+    }
+
+    .wechat-preview {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 34px 32px 38px;
+      color: #1f2933;
+      box-shadow: 0 18px 34px rgba(28, 44, 64, 0.09);
+    }
+
+    .wechat-preview h1 {
+      margin: 0 0 22px;
+      font-size: 25px;
+      line-height: 1.38;
+    }
+
+    .wechat-preview h2 {
+      margin: 30px 0 13px;
+      padding-left: 12px;
+      border-left: 4px solid var(--teal);
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    .wechat-preview p {
+      margin: 13px 0;
+      color: #2b3542;
+      line-height: 1.9;
+      font-size: 15px;
+    }
+
+    .wechat-preview strong {
+      font-weight: 800;
+      color: #0e1723;
+    }
+
+    .red-emphasis {
+      color: var(--coral);
+      font-weight: 800;
+      background: rgba(232, 86, 74, 0.09);
+      padding: 0 3px;
+    }
+
+    .wechat-preview figure {
+      margin: 22px 0;
+    }
+
+    .wechat-preview img {
+      width: 100%;
+      border-radius: 7px;
+      display: block;
+      border: 1px solid #edf1f5;
+    }
+
+    .wechat-preview figcaption {
+      margin-top: 8px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .product-card {
+      margin: 22px 0;
+      padding: 16px;
+      border: 1px solid #d8e4ee;
+      border-radius: 8px;
+      background: #fbfdff;
+      display: grid;
+      grid-template-columns: 68px 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .product-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #0f9f8f, #2f6fed);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .product-name {
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 5px;
+    }
+
+    .product-desc {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .product-price {
+      color: var(--coral);
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .end-tag {
+      width: fit-content;
+      margin: 30px auto 0;
+      padding: 7px 16px;
+      border-top: 1px solid #d5dde5;
+      border-bottom: 1px solid #d5dde5;
+      color: #7b8795;
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .image-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .image-placeholder {
+      height: 176px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+    }
+
+    .image-placeholder.coral {
+      background: linear-gradient(135deg, #e8564a, #f3a421);
+    }
+
+    .image-placeholder.gray {
+      background: linear-gradient(135deg, #53616f, #9aa8b5);
+    }
+
+    .image-body {
+      padding: 13px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .export-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+      gap: 16px;
+    }
+
+    .code-box {
+      max-height: 360px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: #121922;
+      color: #d7e4ee;
+      padding: 13px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .inspector {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px 18px;
+      overflow: auto;
+      border-top: 0;
+      border-bottom: 0;
+      border-right: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .inspector-section {
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .inspector-section:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    .inspector h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .flow {
+      display: grid;
+      gap: 8px;
+    }
+
+    .flow-step {
+      min-height: 34px;
+      border-radius: 7px;
+      padding: 8px 10px;
+      background: var(--surface-soft);
+      color: #4c5c70;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .flow-step.active {
+      background: var(--green-soft);
+      color: var(--teal-dark);
+    }
+
+    .schema-list {
+      display: grid;
+      gap: 6px;
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .schema-list li {
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: #f7f9fb;
+      color: #536274;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .status-line {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(12, 18, 26, 0.48);
+    }
+
+    .modal.active {
+      display: grid;
+    }
+
+    .modal-card {
+      width: min(760px, 100%);
+      max-height: 88vh;
+      overflow: auto;
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 40;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      min-width: 240px;
+      max-width: calc(100vw - 40px);
+      border-radius: 8px;
+      background: #14202b;
+      color: #fff;
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 13px;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: 218px minmax(0, 1fr);
+      }
+
+      .inspector {
+        display: none;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app {
+        display: block;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+      }
+
+      .nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workspace {
+        padding: 18px;
+      }
+
+      .topbar,
+      .content-head,
+      .export-card {
+        display: grid;
+      }
+
+      .grid.two,
+      .grid.three,
+      .editor-shell,
+      .form-grid,
+      .image-grid,
+      .mode-grid,
+      .rule-layout,
+      .workflow-entry-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .markdown-editor,
+      .preview-wrap {
+        min-height: 420px;
+      }
+
+      .wechat-preview {
+        padding: 26px 20px 30px;
+      }
+
+      .product-card {
+        grid-template-columns: 54px 1fr;
+      }
+
+      .product-price {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AI</div>
+        <div>
+          <div class="brand-title">AI内容生产系统</div>
+          <div class="brand-subtitle">V1.1 UI Prototype</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <button class="active" data-page="collect"><span class="nav-label"><span class="nav-index">1</span>采集中心</span><span class="nav-count">规则</span></button>
+        <button data-page="library"><span class="nav-label"><span class="nav-index">2</span>内容库</span><span class="nav-count">核心</span></button>
+        <button data-page="topic"><span class="nav-label"><span class="nav-index">3</span>选题中心</span><span class="nav-count">多选</span></button>
+        <button data-page="writer"><span class="nav-label"><span class="nav-index">4</span>AI创作中心</span><span class="nav-count">草稿</span></button>
+        <button data-page="images"><span class="nav-label"><span class="nav-index">5</span>AI配图中心</span><span class="nav-count">占位</span></button>
+        <button data-page="layout"><span class="nav-label"><span class="nav-index">6</span>排版中心</span><span class="nav-count">重点</span></button>
+        <button data-page="publish"><span class="nav-label"><span class="nav-index">7</span>发布中心</span><span class="nav-count">导出</span></button>
+      </nav>
+
+      <div class="sidebar-note">
+        V1.1 目标：升级为规则驱动内容工厂。采集规则、评分规则、创作规则可视化，真实采集和复杂算法继续预留。
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <div class="page-kicker" id="pageKicker">规则驱动内容工厂原型</div>
+          <h1 id="pageTitle">采集中心</h1>
+          <div class="page-kicker" id="pageSubtitle">管理如何采集，不展示具体内容；采集结果统一进入内容库整理。</div>
+        </div>
+        <div class="top-actions" id="topActions"></div>
+      </header>
+
+      <section class="page active" id="page-collect">
+        <div class="rule-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">采集规则管理</div>
+                <div class="panel-desc">当前采集规则支持用户视图、产品视图和配置视图，后续可由导入规则完成迭代。</div>
+              </div>
+              <div class="view-tabs" id="collectRuleTabs"></div>
+            </div>
+            <div class="rule-view" id="collectRuleView"></div>
+            <div class="field-row" style="margin-top:14px;">
+              <button class="btn primary" id="exportCollectRuleBtn">导出规则</button>
+              <button class="btn" id="ruleTutorialBtn">修改规则教程</button>
+              <button class="btn" id="importCollectRuleBtn">导入规则</button>
+              <input class="input" id="collectRuleFile" type="file" accept=".json,.txt" style="max-width:220px;">
+            </div>
+            <textarea class="textarea config-area" id="collectRuleImport" placeholder="粘贴采集配置内容，或点击导入规则模拟上传配置文件。" style="margin-top:12px;"></textarea>
+          </div>
+          <div class="grid">
+            <div class="panel">
+              <div class="panel-title">采集统计</div>
+              <div class="panel-desc">这里只展示统计，不展示具体采集内容。</div>
+              <div class="grid three" style="margin-top:14px;">
+                <div class="stat teal"><div class="stat-value" id="todayCollectCount">0</div><div class="stat-label">今日采集</div></div>
+                <div class="stat blue"><div class="stat-value" id="sourceAuthorCount">0</div><div class="stat-label">来源博主</div></div>
+                <div class="stat amber"><div class="stat-value">3</div><div class="stat-label">历史规则</div></div>
+              </div>
+              <div class="row-list" id="sourceStats" style="margin-top:14px;"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-title">历史规则</div>
+              <div class="panel-desc">支持查看 V1 / V2 / V3 并模拟回滚。</div>
+              <div class="row-list" id="collectRuleHistory" style="margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-library">
+        <div class="grid">
+          <div class="rule-layout">
+            <div class="panel">
+              <div class="panel-title">标签管理</div>
+              <div class="panel-desc">标签不仅用于搜索，也是内容整理和思考过程的一部分。</div>
+              <div class="tag-manager">
+                <input class="input" id="newTagInput" placeholder="新增标签，例如：AI创业 / 已发布 / 爆款">
+                <button class="btn primary" id="addTagBtn">新增标签</button>
+              </div>
+              <div class="tag-row" id="tagManager"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">评分规则</div>
+                  <div class="panel-desc">当前评分逻辑透明展示，真实打分算法暂不实现。</div>
+                </div>
+                <div class="view-tabs" id="scoreRuleTabs"></div>
+              </div>
+              <div class="rule-view" id="scoreRuleView"></div>
+              <div class="field-row" style="margin-top:14px;">
+                <button class="btn" id="exportScoreRuleBtn">导出评分规则</button>
+                <button class="btn" id="importScoreRuleBtn">导入评分规则</button>
+                <button class="btn" id="scoreRuleHistoryBtn">历史评分规则</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="toolbar">
+              <div>
+                <div class="panel-title">内容库</div>
+                <div class="panel-desc">查看、整理、思考、筛选采集结果；手动新增内容也从这里进入系统。</div>
+              </div>
+              <div class="field-row">
+                <input class="input search" id="librarySearch" placeholder="搜索标题、观点、标签">
+                <button class="btn primary" id="libraryAddContentBtn">新增内容</button>
+              </div>
+            </div>
+            <div class="tag-row" id="tagFilters"></div>
+            <div class="content-list" id="libraryList" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-topic">
+        <div class="grid three">
+          <div class="stat teal"><div class="stat-value" id="todayViewpoints">0</div><div class="stat-label">今日新增观点</div></div>
+          <div class="stat blue"><div class="stat-value" id="todayCases">0</div><div class="stat-label">今日新增案例</div></div>
+          <div class="stat amber"><div class="stat-value" id="todayTools">0</div><div class="stat-label">今日新增工具</div></div>
+        </div>
+        <div class="grid three" style="margin-top:16px;">
+          <div class="panel">
+            <div class="panel-title">选择观点</div>
+            <div class="panel-desc">支持多选、跳过和手动补充。</div>
+            <div class="row-list" id="viewpointList" style="margin-top:12px;"></div>
+            <div class="choice-toolbar"><button class="btn" data-clear-choice="viewpoints">不选择观点</button></div>
+            <textarea class="textarea choice-input" id="manualViewpointInput" placeholder="手动补充观点"></textarea>
+          </div>
+          <div class="panel">
+            <div class="panel-title">选择论据</div>
+            <div class="panel-desc">支持多选、跳过和手动补充。</div>
+            <div class="row-list" id="argumentList" style="margin-top:12px;"></div>
+            <div class="choice-toolbar"><button class="btn" data-clear-choice="arguments">不选择论据</button></div>
+            <textarea class="textarea choice-input" id="manualArgumentInput" placeholder="手动补充论据"></textarea>
+          </div>
+          <div class="panel">
+            <div class="panel-title">选择案例</div>
+            <div class="panel-desc">支持多选、跳过和手动补充。</div>
+            <div class="row-list" id="caseList" style="margin-top:12px;"></div>
+            <div class="choice-toolbar"><button class="btn" data-clear-choice="cases">不选择案例</button></div>
+            <textarea class="textarea choice-input" id="manualCaseInput" placeholder="手动补充案例"></textarea>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:16px;">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">创作模式</div>
+              <div class="panel-desc">选择输出风格后生成创作任务。</div>
+            </div>
+            <button class="btn primary" id="createTaskBtn">生成创作任务</button>
+          </div>
+          <div class="mode-grid" id="modeGrid"></div>
+          <div class="mode-rule-panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">当前创作模式逻辑</div>
+                <div class="panel-desc">展示用户视图、产品说明视图和配置视图，可导出、导入和查看历史版本。</div>
+              </div>
+              <div class="view-tabs" id="modeRuleTabs"></div>
+            </div>
+            <div class="rule-view" id="modeRuleView"></div>
+            <div class="field-row" style="margin-top:14px;">
+              <button class="btn" id="exportModeRuleBtn">导出规则</button>
+              <button class="btn" id="importModeRuleBtn">导入规则</button>
+              <button class="btn" id="modeRuleHistoryBtn">历史版本</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-writer">
+        <div class="grid two">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">文章生成</div>
+                <div class="panel-desc">当前使用 Mock 内容模拟生成，支持编辑、保存草稿和重新生成。</div>
+              </div>
+              <button class="btn blue" id="mockRegenerateBtn">重新生成</button>
+            </div>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="articleTitleInput">标题</label>
+                <input class="input" id="articleTitleInput">
+              </div>
+              <div class="field full">
+                <label for="articleOutlineInput">大纲</label>
+                <textarea class="textarea" id="articleOutlineInput"></textarea>
+              </div>
+              <div class="field full">
+                <label for="articleMarkdownInput">正文 Markdown</label>
+                <textarea class="textarea" id="articleMarkdownInput" style="min-height:260px;"></textarea>
+              </div>
+            </div>
+            <div class="field-row" style="margin-top:14px;">
+              <button class="btn primary" id="saveDraftBtn">保存草稿</button>
+              <button class="btn" id="sendToLayoutBtn">进入排版</button>
+              <button class="btn" id="mockScoreBtn">预留打分</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">创作任务上下文</div>
+            <div class="panel-desc">由选题中心生成，可继续编辑。</div>
+            <div id="writerContext" style="margin-top:14px;"></div>
+            <div class="workflow-entry-grid">
+              <div class="workflow-entry"><div class="content-title">AI修改记录</div><div class="meta">V1 · V2 · V3</div></div>
+              <div class="workflow-entry"><div class="content-title">AI对话修改入口</div><div class="meta">预留对话式改稿区域</div></div>
+              <div class="workflow-entry"><div class="content-title">文章评分入口</div><div class="meta">预留评分系统接入</div></div>
+              <div class="workflow-entry"><div class="content-title">版本管理入口</div><div class="meta">预留草稿版本对比</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-images">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">图片管理</div>
+              <div class="panel-desc">用占位图模拟封面图与内文图，预留 AI 图片生成入口。</div>
+            </div>
+            <button class="btn primary" id="addImageBtn">新增占位图</button>
+          </div>
+          <div class="image-grid" id="imageGrid"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Markdown 转 HTML 预览</div>
+              <div class="panel-desc">左侧编辑，右侧实时查看公众号效果。支持标题、加粗、红色强调、图片、商品卡片、链接与 END 标签。</div>
+            </div>
+            <div class="field-row">
+              <button class="btn" data-insert="h2">插入二级标题</button>
+              <button class="btn" data-insert="red">红色强调</button>
+              <button class="btn" data-insert="product">商品卡片</button>
+              <button class="btn primary" id="saveLayoutBtn">保存排版</button>
+            </div>
+          </div>
+          <div class="editor-shell">
+            <textarea class="textarea markdown-editor" id="markdownEditor" aria-label="Markdown 编辑器"></textarea>
+            <div class="preview-wrap">
+              <article class="wechat-preview" id="preview"></article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-publish">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">最终发布内容</div>
+              <div class="panel-desc">当前阶段不接入真实发布，仅提供 HTML 导出、Markdown 导出与一键复制流程。</div>
+            </div>
+            <div class="field-row">
+              <button class="btn primary" id="copyHtmlBtn">一键复制 HTML</button>
+              <button class="btn" id="downloadHtmlBtn">HTML 导出</button>
+              <button class="btn" id="downloadMdBtn">Markdown 导出</button>
+            </div>
+          </div>
+          <div class="export-card">
+            <div class="preview-wrap" style="min-height:420px;">
+              <article class="wechat-preview" id="publishPreview"></article>
+            </div>
+            <div>
+              <div class="panel-title">导出代码</div>
+              <div class="panel-desc">保存排版后自动同步 HTML。</div>
+              <pre class="code-box" id="htmlCode"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="inspector">
+      <div class="inspector-section">
+        <h2>工作流</h2>
+        <div class="flow" id="flowPanel"></div>
+      </div>
+      <div class="inspector-section">
+        <h2>当前状态</h2>
+        <div class="status-line" id="currentStatus"></div>
+      </div>
+      <div class="inspector-section">
+        <h2>Content 数据模型</h2>
+        <ul class="schema-list" id="contentSchema"></ul>
+      </div>
+      <div class="inspector-section">
+        <h2>Article 数据模型</h2>
+        <ul class="schema-list" id="articleSchema"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="detailTitle"></div>
+          <div class="meta" id="detailMeta"></div>
+        </div>
+        <button class="close-btn" data-close-modal aria-label="关闭">×</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="addTitle">手动新增内容</div>
+          <div class="meta">新增后会进入内容库 Mock 数据，可继续打标签、筛选和用于选题。</div>
+        </div>
+        <button class="close-btn" data-close-modal aria-label="关闭">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="addTitleInput">标题</label>
+          <input class="input" id="addTitleInput" placeholder="输入内容标题">
+        </div>
+        <div class="field">
+          <label for="addSourceInput">来源平台</label>
+          <input class="input" id="addSourceInput" placeholder="公众号 / 小红书 / 知识星球">
+        </div>
+        <div class="field">
+          <label for="addAuthorInput">作者</label>
+          <input class="input" id="addAuthorInput" placeholder="作者名">
+        </div>
+        <div class="field full">
+          <label for="addUrlInput">链接</label>
+          <input class="input" id="addUrlInput" placeholder="https://example.com/source">
+        </div>
+        <div class="field full">
+          <label for="addSummaryInput">内容</label>
+          <textarea class="textarea" id="addSummaryInput" placeholder="粘贴刷到的内容、聊天记录、会议记录或自己的观察"></textarea>
+        </div>
+      </div>
+      <div class="field-row" style="margin-top:14px;justify-content:flex-end;">
+        <button class="btn" data-close-modal>取消</button>
+        <button class="btn primary" id="confirmAddBtn">保存内容</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const svgImage = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520">
+        <rect width="960" height="520" fill="#edf4ff"/>
+        <rect x="80" y="74" width="800" height="372" rx="24" fill="#ffffff"/>
+        <circle cx="232" cy="208" r="78" fill="#0f9f8f" opacity="0.9"/>
+        <rect x="360" y="154" width="360" height="26" rx="13" fill="#2f6fed" opacity="0.82"/>
+        <rect x="360" y="212" width="456" height="18" rx="9" fill="#8da2b8"/>
+        <rect x="360" y="254" width="392" height="18" rx="9" fill="#cad5df"/>
+        <rect x="360" y="312" width="168" height="46" rx="8" fill="#e8564a"/>
+        <text x="480" y="409" text-anchor="middle" fill="#536274" font-family="Arial" font-size="28" font-weight="700">AI Content Preview</text>
+      </svg>
+    `);
+
+    const schema = {
+      Content: ["id", "title", "source", "author", "publishTime", "url", "originalContent", "tags", "viewpoints", "arguments", "cases", "tools", "quotes", "score", "createdAt"],
+      Article: ["id", "contentId", "mode", "title", "outline", "markdown", "html", "images", "status", "createdAt"]
+    };
+
+    const collectRule = {
+      version: "V3",
+      user: [
+        ["关键词", "AI创业、一人公司"],
+        ["发布时间", "24小时内"],
+        ["点赞", ">= 500"],
+        ["入库规则", "命中关键词且满足互动阈值后进入内容库"]
+      ],
+      product: "搜索 AI创业 与 一人公司 相关内容。\n采集 24 小时内发布内容。\n点赞超过 500 或评论超过 80 的内容进入内容库。\n只记录统计到采集中心，具体内容统一在内容库查看。",
+      config: {
+        keywords: ["AI创业", "一人公司"],
+        publishWithinHours: 24,
+        minLikes: 500,
+        minComments: 80,
+        target: "content_library",
+        showRawItemsInCollectCenter: false
+      },
+      history: [
+        { version: "V1", desc: "仅采集公众号 AI 写作相关内容" },
+        { version: "V2", desc: "新增小红书来源和点赞阈值" },
+        { version: "V3", desc: "加入 AI创业、一人公司关键词与评论阈值" }
+      ],
+      stats: {
+        today: 138,
+        authors: 42,
+        sources: [
+          ["抖音", 56],
+          ["小红书", 43],
+          ["公众号", 39]
+        ]
+      }
+    };
+
+    const scoreRule = {
+      user: [
+        ["热度权重", "40%"],
+        ["转化潜力", "40%"],
+        ["新鲜度", "20%"]
+      ],
+      product: "系统优先推荐高热度且高转化潜力内容。\n评分用于排序和筛选，不直接替代人的判断。\n用户可通过导入规则持续优化评分逻辑。",
+      config: {
+        heatWeight: 0.4,
+        conversionWeight: 0.4,
+        freshnessWeight: 0.2,
+        scoreRange: [0, 100],
+        status: "mock_only"
+      },
+      history: ["V1 热度优先", "V2 增加新鲜度", "V3 加入转化潜力"]
+    };
+
+    const modeRules = {
+      "观点输出": {
+        user: [
+          ["核心", "强调逻辑推导和观点表达"],
+          ["结构", "结论前置 -> 论据解释 -> 案例证明 -> 行动建议"]
+        ],
+        product: "适合输出清晰判断、方法论文章和专业观点。系统会优先强化论证链路。",
+        config: { priority: ["观点", "论据", "案例"], tone: "理性、明确、可执行" }
+      },
+      "情绪输出": {
+        user: [
+          ["核心", "强调情绪共鸣和代入感"],
+          ["结构", "痛点场景 -> 情绪放大 -> 观点转折 -> 出路"]
+        ],
+        product: "适合朋友圈、短文案和强共鸣文章。系统会优先强化读者处境与情绪张力。",
+        config: { priority: ["场景", "情绪", "转折"], tone: "共情、有冲击力" }
+      },
+      "故事输出": {
+        user: [
+          ["核心", "强调人物、冲突和变化"],
+          ["结构", "背景 -> 冲突 -> 选择 -> 结果 -> 启发"]
+        ],
+        product: "适合用案例讲道理。系统会优先把抽象观点转成具体故事线。",
+        config: { priority: ["人物", "冲突", "结果"], tone: "叙事、克制" }
+      },
+      "案例输出": {
+        user: [
+          ["核心", "强调真实案例和可复用动作"],
+          ["结构", "案例背景 -> 做法拆解 -> 数据变化 -> 复用建议"]
+        ],
+        product: "适合复盘、商业案例和工具型内容。系统会优先提炼动作和结果。",
+        config: { priority: ["案例", "动作", "结果"], tone: "具体、实用" }
+      }
+    };
+
+    const db = {
+      contents: [
+        {
+          id: "c001",
+          title: "知识付费产品如何从卖课转向卖结果",
+          source: "公众号",
+          author: "增长观察员",
+          publishTime: "2026-06-24 09:20",
+          url: "https://example.com/source/001",
+          originalContent: "很多知识付费产品的问题不是交付内容不够多，而是没有把用户的真实结果定义清楚。用户想要的是明确路径、持续反馈和可以复用的行动模板。",
+          tags: ["知识付费", "产品设计", "交付", "待使用", "案例"],
+          viewpoints: ["知识付费的核心价值正在从信息交付转向结果交付。", "课程产品需要把学习过程拆成可跟踪的行动节点。"],
+          arguments: ["用户不缺资料，缺少判断优先级和持续执行的反馈机制。", "结果型产品更容易形成复购，因为用户能感知进度。"],
+          cases: ["某训练营将课程改为每周交付模板和点评后，完课率从 22% 提升到 61%。"],
+          tools: ["任务看板", "每周复盘表", "案例拆解库"],
+          quotes: ["用户买的不是内容，而是穿过混乱的路径。"],
+          score: 86,
+          createdAt: "2026-06-24 09:35"
+        },
+        {
+          id: "c002",
+          title: "个人IP内容生产最容易忽略的素材资产",
+          source: "小红书",
+          author: "内容实验室",
+          publishTime: "2026-06-23 18:10",
+          url: "https://example.com/source/002",
+          originalContent: "个人IP的稳定输出依赖素材资产，而不是灵感。高质量素材包括客户问题、失败案例、复盘记录、读者评论和行业反常识。",
+          tags: ["个人IP", "内容资产", "素材库", "爆款", "待使用"],
+          viewpoints: ["稳定内容生产来自素材资产积累，不来自临时灵感。", "素材库应该围绕问题、观点、案例和金句组织。"],
+          arguments: ["灵感驱动会导致选题质量波动，素材驱动能复用已有洞察。"],
+          cases: ["一位咨询顾问把每次客户问答整理成素材库，三个月内形成 46 篇文章选题。"],
+          tools: ["客户问题池", "金句表", "标签体系"],
+          quotes: ["真正的内容壁垒，是别人没有经历过的现场。"],
+          score: 91,
+          createdAt: "2026-06-23 18:35"
+        },
+        {
+          id: "c003",
+          title: "AI写作流程里人应该把控哪些环节",
+          source: "知识星球",
+          author: "老郝",
+          publishTime: "2026-06-22 21:45",
+          url: "https://example.com/source/003",
+          originalContent: "AI适合扩写、重组和风格变体，但不适合替代选题判断。好的AI工作流应该让人负责方向和取舍，让AI负责初稿、替代表达和结构补齐。",
+          tags: ["AI写作", "工作流", "选题", "AI创业", "已发布"],
+          viewpoints: ["AI内容生产中，人最应该把控选题判断和最终取舍。", "AI应当作为协作层，而不是完全替代创作者。"],
+          arguments: ["选题好坏决定文章上限，表达优化只决定下限。", "没有人的判断，AI会把平庸内容写得更顺滑。"],
+          cases: ["团队先用人工确定观点和案例，再让 AI 生成三个版本，编辑效率提升约 40%。"],
+          tools: ["选题卡", "提示词模板", "人工审核清单"],
+          quotes: ["AI负责把话说顺，人负责决定什么值得说。"],
+          score: 94,
+          createdAt: "2026-06-22 22:02"
+        }
+      ],
+      articles: [
+        {
+          id: "a001",
+          contentId: "c003",
+          mode: "观点输出",
+          title: "AI写作不是替代你，而是逼你更会判断",
+          outline: "一、为什么选题判断仍然重要\n二、AI适合承担哪些写作环节\n三、一个更稳的内容生产流程",
+          markdown: "",
+          html: "",
+          images: [
+            { id: "img001", type: "封面图", title: "AI协作工作台", tone: "teal" },
+            { id: "img002", type: "内文图", title: "内容流程图", tone: "coral" }
+          ],
+          status: "draft",
+          createdAt: "2026-06-24 10:10"
+        }
+      ]
+    };
+
+    const initialTopic = {
+      viewpoints: [db.contents[2].viewpoints[0]],
+      arguments: [db.contents[2].arguments[0]],
+      cases: [db.contents[2].cases[0]],
+      manualViewpoint: "",
+      manualArgument: "",
+      manualCase: "",
+      mode: "观点输出"
+    };
+
+    db.articles[0].markdown = defaultMarkdown(db.articles[0], db.contents[2], false, initialTopic);
+    db.articles[0].html = markdownToHtml(db.articles[0].markdown);
+
+    const state = {
+      page: "collect",
+      selectedContentId: "c003",
+      selectedArticleId: "a001",
+      tagFilter: "全部",
+      collectRuleView: "user",
+      scoreRuleView: "user",
+      modeRuleView: "user",
+      topic: { ...initialTopic }
+    };
+
+    const pageMeta = {
+      collect: ["采集中心", "管理如何采集，不展示具体内容；采集结果统一进入内容库整理。"],
+      library: ["内容库", "系统核心页面：查看、整理、打标签、评分筛选，并手动新增内容。"],
+      topic: ["选题中心", "多选观点、论据、案例，也允许跳过或手动补充自己的思考。"],
+      writer: ["AI创作中心", "用 Mock 内容模拟生成文章，保留编辑、保存和重新生成流程。"],
+      images: ["AI配图中心", "管理封面图和内文图，占位模拟图片替换、删除和生成入口。"],
+      layout: ["排版中心", "重点页面：左侧 Markdown 编辑器，右侧公众号效果实时预览。"],
+      publish: ["发布中心", "展示最终发布内容，并提供 HTML 导出、Markdown 导出与一键复制。"]
+    };
+
+    const modes = ["观点输出", "情绪输出", "故事输出", "案例输出"];
+
+    const els = {
+      pageTitle: document.getElementById("pageTitle"),
+      pageSubtitle: document.getElementById("pageSubtitle"),
+      topActions: document.getElementById("topActions"),
+      libraryList: document.getElementById("libraryList"),
+      tagFilters: document.getElementById("tagFilters"),
+      librarySearch: document.getElementById("librarySearch"),
+      markdownEditor: document.getElementById("markdownEditor"),
+      preview: document.getElementById("preview"),
+      publishPreview: document.getElementById("publishPreview"),
+      htmlCode: document.getElementById("htmlCode"),
+      toast: document.getElementById("toast")
+    };
+
+    function init() {
+      window.MockDB = db;
+      window.AppSchema = schema;
+      document.querySelectorAll(".nav button").forEach((button) => {
+        button.addEventListener("click", () => setPage(button.dataset.page));
+      });
+      document.querySelectorAll("[data-close-modal]").forEach((button) => {
+        button.addEventListener("click", closeModals);
+      });
+      document.getElementById("exportCollectRuleBtn").addEventListener("click", () => downloadFile("collect-rule-v3.json", JSON.stringify(collectRule.config, null, 2), "application/json"));
+      document.getElementById("ruleTutorialBtn").addEventListener("click", () => showRuleTutorial());
+      document.getElementById("importCollectRuleBtn").addEventListener("click", () => toast("导入规则入口已预留：可上传配置文件或粘贴配置内容。"));
+      document.getElementById("collectRuleFile").addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (file) toast(`已选择配置文件：${file.name}，当前阶段仅模拟导入。`);
+      });
+      document.getElementById("confirmAddBtn").addEventListener("click", addContent);
+      document.getElementById("libraryAddContentBtn").addEventListener("click", () => openModal("addModal"));
+      document.getElementById("addTagBtn").addEventListener("click", addTag);
+      document.getElementById("exportScoreRuleBtn").addEventListener("click", () => downloadFile("score-rule-v3.json", JSON.stringify(scoreRule.config, null, 2), "application/json"));
+      document.getElementById("importScoreRuleBtn").addEventListener("click", () => toast("导入评分规则入口已预留。"));
+      document.getElementById("scoreRuleHistoryBtn").addEventListener("click", () => toast(`历史评分规则：${scoreRule.history.join(" / ")}`));
+      document.getElementById("createTaskBtn").addEventListener("click", createArticleTask);
+      document.getElementById("exportModeRuleBtn").addEventListener("click", () => downloadFile(`mode-rule-${state.topic.mode}.json`, JSON.stringify(modeRules[state.topic.mode].config, null, 2), "application/json"));
+      document.getElementById("importModeRuleBtn").addEventListener("click", () => toast("导入创作模式规则入口已预留。"));
+      document.getElementById("modeRuleHistoryBtn").addEventListener("click", () => toast("创作模式历史版本：V1 / V2 / V3。"));
+      document.getElementById("mockRegenerateBtn").addEventListener("click", regenerateArticle);
+      document.getElementById("saveDraftBtn").addEventListener("click", saveWriterDraft);
+      document.getElementById("sendToLayoutBtn").addEventListener("click", () => {
+        saveWriterDraft(false);
+        setPage("layout");
+      });
+      document.getElementById("mockScoreBtn").addEventListener("click", () => toast("打分系统已预留，后续可接入评分规则或模型。"));
+      document.getElementById("addImageBtn").addEventListener("click", addPlaceholderImage);
+      document.getElementById("saveLayoutBtn").addEventListener("click", saveLayout);
+      document.getElementById("copyHtmlBtn").addEventListener("click", copyHtml);
+      document.getElementById("downloadHtmlBtn").addEventListener("click", () => downloadFile("article.html", currentArticle().html || markdownToHtml(currentArticle().markdown), "text/html"));
+      document.getElementById("downloadMdBtn").addEventListener("click", () => downloadFile("article.md", currentArticle().markdown, "text/markdown"));
+      document.querySelectorAll("[data-insert]").forEach((button) => {
+        button.addEventListener("click", () => insertSnippet(button.dataset.insert));
+      });
+      els.librarySearch.addEventListener("input", renderLibrary);
+      ["manualViewpointInput", "manualArgumentInput", "manualCaseInput"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", syncManualTopicInputs);
+      });
+      document.querySelectorAll("[data-clear-choice]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.topic[button.dataset.clearChoice] = [];
+          const manualMap = { viewpoints: "manualViewpoint", arguments: "manualArgument", cases: "manualCase" };
+          state.topic[manualMap[button.dataset.clearChoice]] = "";
+          renderTopic();
+          renderInspector();
+        });
+      });
+      els.markdownEditor.addEventListener("input", () => {
+        const html = markdownToHtml(els.markdownEditor.value);
+        els.preview.innerHTML = html;
+        currentArticle().markdown = els.markdownEditor.value;
+        currentArticle().html = html;
+        renderPublish();
+        renderInspector();
+      });
+      renderSchemas();
+      renderAll();
+    }
+
+    function setPage(page) {
+      state.page = page;
+      document.querySelectorAll(".page").forEach((section) => section.classList.toggle("active", section.id === `page-${page}`));
+      document.querySelectorAll(".nav button").forEach((button) => button.classList.toggle("active", button.dataset.page === page));
+      els.pageTitle.textContent = pageMeta[page][0];
+      els.pageSubtitle.textContent = pageMeta[page][1];
+      renderTopActions();
+      renderInspector();
+      if (page === "layout") syncEditorFromArticle();
+      if (page === "publish") renderPublish();
+    }
+
+    function renderAll() {
+      renderTopActions();
+      renderCollect();
+      renderLibrary();
+      renderTopic();
+      renderWriter();
+      renderImages();
+      syncEditorFromArticle();
+      renderPublish();
+      renderInspector();
+    }
+
+    function renderTopActions() {
+      const actions = {
+        collect: `<button class="btn primary" id="topExportRule">导出规则</button><button class="btn" id="topImportRule">导入规则</button>`,
+        library: `<button class="btn primary" id="topAddContent">新增内容</button><button class="btn" id="topDedupe">预留去重</button><button class="btn" id="topCluster">预留聚类</button><button class="btn" id="topScore">自动评分</button>`,
+        topic: `<button class="btn primary" id="topCreateTask">生成创作任务</button>`,
+        writer: `<button class="btn primary" id="topSaveDraft">保存草稿</button>`,
+        images: `<button class="btn" id="topAiImage">AI图片生成</button>`,
+        layout: `<button class="btn primary" id="topSaveLayout">保存排版</button>`,
+        publish: `<button class="btn primary" id="topCopy">一键复制</button>`
+      };
+      els.topActions.innerHTML = actions[state.page] || "";
+      const add = document.getElementById("topAddContent");
+      if (add) add.addEventListener("click", () => openModal("addModal"));
+      const topExportRule = document.getElementById("topExportRule");
+      if (topExportRule) topExportRule.addEventListener("click", () => downloadFile("collect-rule-v3.json", JSON.stringify(collectRule.config, null, 2), "application/json"));
+      const topImportRule = document.getElementById("topImportRule");
+      if (topImportRule) topImportRule.addEventListener("click", () => toast("导入规则入口已预留：可上传配置文件或粘贴配置内容。"));
+      ["topDedupe", "topCluster", "topScore"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", () => toast("该能力已预留接口，第一阶段不实现复杂算法。"));
+      });
+      const topCreateTask = document.getElementById("topCreateTask");
+      if (topCreateTask) topCreateTask.addEventListener("click", createArticleTask);
+      const topSaveDraft = document.getElementById("topSaveDraft");
+      if (topSaveDraft) topSaveDraft.addEventListener("click", saveWriterDraft);
+      const topAiImage = document.getElementById("topAiImage");
+      if (topAiImage) topAiImage.addEventListener("click", () => toast("AI 图片生成入口已预留，当前使用占位图模拟。"));
+      const topSaveLayout = document.getElementById("topSaveLayout");
+      if (topSaveLayout) topSaveLayout.addEventListener("click", saveLayout);
+      const topCopy = document.getElementById("topCopy");
+      if (topCopy) topCopy.addEventListener("click", copyHtml);
+    }
+
+    function renderViewTabs(containerId, activeView, onChange) {
+      const labels = { user: "用户视图", product: "产品视图", config: "配置视图" };
+      const container = document.getElementById(containerId);
+      container.innerHTML = Object.entries(labels).map(([key, label]) => `
+        <button class="view-tab ${activeView === key ? "active" : ""}" data-view="${key}">${label}</button>
+      `).join("");
+      container.querySelectorAll("[data-view]").forEach((button) => {
+        button.addEventListener("click", () => onChange(button.dataset.view));
+      });
+    }
+
+    function renderRuleContent(rule, view) {
+      if (view === "user") {
+        return rule.user.map(([key, value]) => `
+          <div class="rule-kv"><strong>${escapeHtml(key)}</strong><span>${escapeHtml(value)}</span></div>
+        `).join("");
+      }
+      if (view === "product") {
+        return `<pre class="rule-copy">${escapeHtml(rule.product)}</pre>`;
+      }
+      return `<pre class="code-box" style="max-height:none;margin:0;">${escapeHtml(JSON.stringify(rule.config, null, 2))}</pre>`;
+    }
+
+    function showRuleTutorial() {
+      document.getElementById("detailTitle").textContent = "修改规则教程";
+      document.getElementById("detailMeta").textContent = "规则驱动内容工厂的配置迭代流程";
+      document.getElementById("detailBody").innerHTML = `
+        <ul class="mini-list">
+          <li>1. 导出规则</li>
+          <li>2. 发给 GPT</li>
+          <li>3. 描述修改需求</li>
+          <li>4. 获取新规则</li>
+          <li>5. 导入规则</li>
+        </ul>
+      `;
+      openModal("detailModal");
+    }
+
+    function addTag() {
+      const input = document.getElementById("newTagInput");
+      const tag = input.value.trim();
+      if (!tag) {
+        toast("请输入要新增的标签。");
+        return;
+      }
+      const content = currentContent();
+      if (!content.tags.includes(tag)) content.tags.push(tag);
+      input.value = "";
+      renderLibrary();
+      renderInspector();
+      toast(`已把「${tag}」加入当前内容标签。`);
+    }
+
+    function editTag(oldTag) {
+      const nextTag = prompt("编辑标签", oldTag);
+      if (!nextTag || nextTag.trim() === oldTag) return;
+      db.contents.forEach((item) => {
+        item.tags = item.tags.map((tag) => tag === oldTag ? nextTag.trim() : tag);
+      });
+      if (state.tagFilter === oldTag) state.tagFilter = nextTag.trim();
+      renderLibrary();
+      toast("标签已更新。");
+    }
+
+    function deleteTag(tagToDelete) {
+      db.contents.forEach((item) => {
+        item.tags = item.tags.filter((tag) => tag !== tagToDelete);
+      });
+      if (state.tagFilter === tagToDelete) state.tagFilter = "全部";
+      renderLibrary();
+      toast("标签已删除。");
+    }
+
+    function renderCollect() {
+      renderViewTabs("collectRuleTabs", state.collectRuleView, (view) => {
+        state.collectRuleView = view;
+        renderCollect();
+      });
+      document.getElementById("collectRuleView").innerHTML = renderRuleContent(collectRule, state.collectRuleView);
+      document.getElementById("todayCollectCount").textContent = collectRule.stats.today;
+      document.getElementById("sourceAuthorCount").textContent = collectRule.stats.authors;
+      document.getElementById("sourceStats").innerHTML = collectRule.stats.sources.map(([source, count]) => `
+        <div class="source-row"><span>${escapeHtml(source)}</span><span class="source-count">${count}</span></div>
+      `).join("");
+      document.getElementById("collectRuleHistory").innerHTML = collectRule.history.map((item) => `
+        <div class="version-row">
+          <span><strong>${escapeHtml(item.version)}</strong><br><span class="meta">${escapeHtml(item.desc)}</span></span>
+          <button class="btn" data-rollback-rule="${escapeAttr(item.version)}">回滚</button>
+        </div>
+      `).join("");
+      document.querySelectorAll("[data-rollback-rule]").forEach((button) => {
+        button.addEventListener("click", () => toast(`已模拟回滚到 ${button.dataset.rollbackRule}。`));
+      });
+    }
+
+    function renderLibrary() {
+      const tags = ["全部", ...Array.from(new Set(db.contents.flatMap((item) => item.tags)))];
+      const editableTags = tags.filter((tag) => tag !== "全部");
+      document.getElementById("tagManager").innerHTML = editableTags.map((tag) => `
+        <span class="tag">
+          ${escapeHtml(tag)}
+          <button class="tag-action" data-edit-tag="${escapeAttr(tag)}" title="编辑标签">改</button>
+          <button class="tag-action" data-delete-tag="${escapeAttr(tag)}" title="删除标签">×</button>
+        </span>
+      `).join("");
+      document.querySelectorAll("[data-edit-tag]").forEach((button) => {
+        button.addEventListener("click", () => editTag(button.dataset.editTag));
+      });
+      document.querySelectorAll("[data-delete-tag]").forEach((button) => {
+        button.addEventListener("click", () => deleteTag(button.dataset.deleteTag));
+      });
+      renderViewTabs("scoreRuleTabs", state.scoreRuleView, (view) => {
+        state.scoreRuleView = view;
+        renderLibrary();
+      });
+      document.getElementById("scoreRuleView").innerHTML = renderRuleContent(scoreRule, state.scoreRuleView);
+      els.tagFilters.innerHTML = tags.map((tag) => `<button class="tag ${state.tagFilter === tag ? "active" : ""}" data-tag="${escapeAttr(tag)}">${tag}</button>`).join("");
+      els.tagFilters.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.tagFilter = button.dataset.tag;
+          renderLibrary();
+        });
+      });
+
+      const q = els.librarySearch.value.trim().toLowerCase();
+      const filtered = db.contents.filter((item) => {
+        const matchTag = state.tagFilter === "全部" || item.tags.includes(state.tagFilter);
+        const text = [item.title, item.originalContent, ...item.tags, ...item.viewpoints].join(" ").toLowerCase();
+        return matchTag && (!q || text.includes(q));
+      });
+      els.libraryList.innerHTML = filtered.map((item) => contentCard(item, "library")).join("") || `<div class="status-line">没有找到匹配内容。</div>`;
+      bindContentCards();
+    }
+
+    function contentCard(item, mode) {
+      const tags = item.tags.map((tag) => `<span class="tag">${tag}</span>`).join("");
+      const action = mode === "library"
+        ? `<button class="btn primary" data-use-topic="${item.id}">用于选题</button>`
+        : "";
+      const body = mode === "library"
+        ? `<div class="summary"><strong>观点：</strong>${escapeHtml(item.viewpoints[0])}</div>
+           <div class="summary"><strong>论据：</strong>${escapeHtml(item.arguments[0])}</div>
+           <div class="summary"><strong>案例：</strong>${escapeHtml(item.cases[0])}</div>
+           <div class="summary"><strong>工具：</strong>${escapeHtml(item.tools.join("、"))}</div>
+           <div class="summary"><strong>金句：</strong>${escapeHtml(item.quotes[0])}</div>`
+        : `<div class="summary">${escapeHtml(item.originalContent)}</div>`;
+      return `
+        <article class="content-card">
+          <div class="content-head">
+            <div>
+              <div class="content-title">${escapeHtml(item.title)}</div>
+              <div class="meta">${escapeHtml(item.source)} · ${escapeHtml(item.author)} · ${escapeHtml(item.publishTime)}</div>
+            </div>
+            <div class="score">${item.score}</div>
+          </div>
+          ${body}
+          <div class="tag-row">${tags}</div>
+          <div class="field-row">
+            <button class="btn" data-detail="${item.id}">查看详情</button>
+            ${action}
+          </div>
+        </article>
+      `;
+    }
+
+    function bindContentCards() {
+      document.querySelectorAll("[data-detail]").forEach((button) => {
+        button.addEventListener("click", () => showDetail(button.dataset.detail));
+      });
+      document.querySelectorAll("[data-use-topic]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const item = db.contents.find((content) => content.id === button.dataset.useTopic);
+          state.selectedContentId = item.id;
+          state.topic.viewpoints = [item.viewpoints[0]];
+          state.topic.arguments = [item.arguments[0]];
+          state.topic.cases = [item.cases[0]];
+          renderTopic();
+          setPage("topic");
+          toast("已带入选题中心。");
+        });
+      });
+    }
+
+    function renderTopic() {
+      const viewpoints = db.contents.flatMap((item) => item.viewpoints.map((text) => ({ text, contentId: item.id, title: item.title })));
+      const argumentsList = db.contents.flatMap((item) => item.arguments.map((text) => ({ text, contentId: item.id, title: item.title })));
+      const cases = db.contents.flatMap((item) => item.cases.map((text) => ({ text, contentId: item.id, title: item.title })));
+      const tools = db.contents.flatMap((item) => item.tools);
+      document.getElementById("todayViewpoints").textContent = viewpoints.length;
+      document.getElementById("todayCases").textContent = cases.length;
+      document.getElementById("todayTools").textContent = new Set(tools).size;
+      renderChoiceList("viewpointList", viewpoints, "viewpoints");
+      renderChoiceList("argumentList", argumentsList, "arguments");
+      renderChoiceList("caseList", cases, "cases");
+      document.getElementById("manualViewpointInput").value = state.topic.manualViewpoint;
+      document.getElementById("manualArgumentInput").value = state.topic.manualArgument;
+      document.getElementById("manualCaseInput").value = state.topic.manualCase;
+      document.getElementById("modeGrid").innerHTML = modes.map((mode) => `
+        <button class="mode-btn ${state.topic.mode === mode ? "active" : ""}" data-mode="${mode}">${mode}</button>
+      `).join("");
+      document.querySelectorAll("[data-mode]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.topic.mode = button.dataset.mode;
+          renderTopic();
+          renderInspector();
+        });
+      });
+      renderViewTabs("modeRuleTabs", state.modeRuleView, (view) => {
+        state.modeRuleView = view;
+        renderTopic();
+      });
+      document.getElementById("modeRuleView").innerHTML = renderRuleContent(modeRules[state.topic.mode], state.modeRuleView);
+    }
+
+    function renderChoiceList(id, list, key) {
+      document.getElementById(id).innerHTML = list.map((item) => `
+        <button class="selectable ${state.topic[key].includes(item.text) ? "active" : ""}" data-choice-key="${key}" data-choice-text="${escapeAttr(item.text)}" data-content-id="${item.contentId}">
+          <span class="selectable-title">${escapeHtml(item.text)}</span>
+          <span class="meta">来自：${escapeHtml(item.title)}</span>
+        </button>
+      `).join("");
+      document.querySelectorAll(`#${id} [data-choice-key]`).forEach((button) => {
+        button.addEventListener("click", () => {
+          toggleTopicChoice(key, button.dataset.choiceText);
+          state.selectedContentId = button.dataset.contentId;
+          renderTopic();
+          renderInspector();
+        });
+      });
+    }
+
+    function toggleTopicChoice(key, value) {
+      const values = state.topic[key];
+      if (values.includes(value)) {
+        state.topic[key] = values.filter((item) => item !== value);
+      } else {
+        state.topic[key] = [...values, value];
+      }
+    }
+
+    function syncManualTopicInputs() {
+      state.topic.manualViewpoint = document.getElementById("manualViewpointInput").value.trim();
+      state.topic.manualArgument = document.getElementById("manualArgumentInput").value.trim();
+      state.topic.manualCase = document.getElementById("manualCaseInput").value.trim();
+      renderInspector();
+    }
+
+    function topicValues(key) {
+      const manualMap = {
+        viewpoints: "manualViewpoint",
+        arguments: "manualArgument",
+        cases: "manualCase"
+      };
+      const manual = state.topic[manualMap[key]];
+      return [...state.topic[key], ...(manual ? [manual] : [])];
+    }
+
+    function topicSummary(key) {
+      const values = topicValues(key);
+      return values.length ? values.join("；") : "本轮未选择，等待创作阶段补充。";
+    }
+
+    function titleSeed() {
+      return topicValues("viewpoints")[0] || currentContent().title;
+    }
+
+    function renderWriter() {
+      const article = currentArticle();
+      document.getElementById("articleTitleInput").value = article.title;
+      document.getElementById("articleOutlineInput").value = article.outline;
+      document.getElementById("articleMarkdownInput").value = article.markdown;
+      document.getElementById("writerContext").innerHTML = `
+        <div class="content-card">
+          <div class="content-title">创作模式：${escapeHtml(article.mode)}</div>
+          <div class="summary"><strong>观点：</strong>${escapeHtml(topicSummary("viewpoints"))}</div>
+          <div class="summary"><strong>论据：</strong>${escapeHtml(topicSummary("arguments"))}</div>
+          <div class="summary"><strong>案例：</strong>${escapeHtml(topicSummary("cases"))}</div>
+          <div class="summary"><strong>状态：</strong>${escapeHtml(article.status)}</div>
+        </div>
+        <div class="status-line" style="margin-top:12px;">预留能力：AI 对话修改、文章打分、版本管理。</div>
+      `;
+    }
+
+    function renderImages() {
+      const article = currentArticle();
+      document.getElementById("imageGrid").innerHTML = article.images.map((image) => `
+        <div class="image-card">
+          <div class="image-placeholder ${image.tone === "coral" ? "coral" : image.tone === "gray" ? "gray" : ""}">${escapeHtml(image.type)}</div>
+          <div class="image-body">
+            <div>
+              <div class="content-title">${escapeHtml(image.title)}</div>
+              <div class="meta">${escapeHtml(image.type)} · 当前为占位模拟</div>
+            </div>
+            <div class="field-row">
+              <button class="btn" data-replace-image="${image.id}">替换图片</button>
+              <button class="btn danger" data-delete-image="${image.id}">删除图片</button>
+            </div>
+          </div>
+        </div>
+      `).join("") || `<div class="status-line">暂无图片，可新增占位图。</div>`;
+      document.querySelectorAll("[data-replace-image]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const image = article.images.find((item) => item.id === button.dataset.replaceImage);
+          image.tone = image.tone === "teal" ? "coral" : image.tone === "coral" ? "gray" : "teal";
+          image.title = image.title + "（已替换）";
+          renderImages();
+          toast("已模拟替换图片。");
+        });
+      });
+      document.querySelectorAll("[data-delete-image]").forEach((button) => {
+        button.addEventListener("click", () => {
+          article.images = article.images.filter((item) => item.id !== button.dataset.deleteImage);
+          renderImages();
+          renderInspector();
+          toast("已删除图片。");
+        });
+      });
+    }
+
+    function renderPublish() {
+      const article = currentArticle();
+      const html = article.html || markdownToHtml(article.markdown);
+      els.publishPreview.innerHTML = html;
+      els.htmlCode.textContent = wrapAsHtmlDocument(html, article.title);
+    }
+
+    function renderInspector() {
+      const flow = [
+        ["collect", "采集规则"],
+        ["library", "内容管理"],
+        ["topic", "多选选题"],
+        ["writer", "AI创作"],
+        ["images", "AI配图"],
+        ["layout", "排版"],
+        ["publish", "发布"]
+      ];
+      document.getElementById("flowPanel").innerHTML = flow.map(([key, label], index) => `
+        <div class="flow-step ${state.page === key ? "active" : ""}">
+          <span>${index + 1}. ${label}</span><span>${state.page === key ? "当前" : ""}</span>
+        </div>
+      `).join("");
+      const article = currentArticle();
+      const content = currentContent();
+      document.getElementById("currentStatus").innerHTML = `
+        当前内容：${escapeHtml(content.title)}<br>
+        当前文章：${escapeHtml(article.title)}<br>
+        创作模式：${escapeHtml(article.mode)}<br>
+        已选观点：${topicValues("viewpoints").length}<br>
+        已选论据：${topicValues("arguments").length}<br>
+        已选案例：${topicValues("cases").length}<br>
+        文章状态：${escapeHtml(article.status)}<br>
+        图片数量：${article.images.length}
+      `;
+    }
+
+    function renderSchemas() {
+      document.getElementById("contentSchema").innerHTML = schema.Content.map((field) => `<li>${field}</li>`).join("");
+      document.getElementById("articleSchema").innerHTML = schema.Article.map((field) => `<li>${field}</li>`).join("");
+    }
+
+    function showDetail(id) {
+      const item = db.contents.find((content) => content.id === id);
+      if (!item) return;
+      state.selectedContentId = id;
+      document.getElementById("detailTitle").textContent = item.title;
+      document.getElementById("detailMeta").textContent = `${item.source} · ${item.author} · ${item.publishTime}`;
+      document.getElementById("detailBody").innerHTML = `
+        <div class="summary">${escapeHtml(item.originalContent)}</div>
+        <div class="grid two" style="margin-top:14px;">
+          ${detailBlock("观点", item.viewpoints)}
+          ${detailBlock("论据", item.arguments)}
+          ${detailBlock("案例", item.cases)}
+          ${detailBlock("工具", item.tools)}
+          ${detailBlock("金句", item.quotes)}
+          ${detailBlock("标签", item.tags)}
+        </div>
+        <div class="field-row" style="margin-top:16px;">
+          <a class="btn" href="${escapeAttr(item.url)}" target="_blank" rel="noreferrer">打开原始链接</a>
+          <button class="btn primary" id="detailUseTopic">用于选题</button>
+        </div>
+      `;
+      document.getElementById("detailUseTopic").addEventListener("click", () => {
+        state.topic.viewpoints = [item.viewpoints[0]];
+        state.topic.arguments = [item.arguments[0]];
+        state.topic.cases = [item.cases[0]];
+        closeModals();
+        renderTopic();
+        setPage("topic");
+      });
+      openModal("detailModal");
+      renderInspector();
+    }
+
+    function detailBlock(title, values) {
+      return `
+        <div class="content-card">
+          <div class="content-title">${title}</div>
+          <div class="summary">${values.map((value) => `<div>${escapeHtml(value)}</div>`).join("")}</div>
+        </div>
+      `;
+    }
+
+    function addContent() {
+      const title = document.getElementById("addTitleInput").value.trim();
+      const source = document.getElementById("addSourceInput").value.trim() || "手动录入";
+      const author = document.getElementById("addAuthorInput").value.trim() || "未知作者";
+      const url = document.getElementById("addUrlInput").value.trim() || "https://example.com/manual";
+      const summary = document.getElementById("addSummaryInput").value.trim();
+      if (!title || !summary) {
+        toast("请至少填写标题和内容摘要。");
+        return;
+      }
+      const id = `c${String(db.contents.length + 1).padStart(3, "0")}`;
+      const now = new Date();
+      const createdAt = formatDate(now);
+      db.contents.unshift({
+        id,
+        title,
+        source,
+        author,
+        publishTime: createdAt,
+        url,
+        originalContent: summary,
+        tags: ["手动新增", "待使用"],
+        viewpoints: [`从「${title}」中提炼出的待确认观点。`],
+        arguments: ["这是手动录入内容的临时论据，后续可由结构化流程完善。"],
+        cases: ["暂未补充具体案例。"],
+        tools: ["人工标注"],
+        quotes: ["先进入系统，再逐步结构化。"],
+        score: 72,
+        createdAt
+      });
+      state.selectedContentId = id;
+      ["addTitleInput", "addSourceInput", "addAuthorInput", "addUrlInput", "addSummaryInput"].forEach((inputId) => {
+        document.getElementById(inputId).value = "";
+      });
+      closeModals();
+      renderAll();
+      toast("已新增内容。");
+    }
+
+    function createArticleTask() {
+      const content = currentContent();
+      const article = {
+        id: `a${String(db.articles.length + 1).padStart(3, "0")}`,
+        contentId: content.id,
+        mode: state.topic.mode,
+        title: makeTitle(state.topic.mode, titleSeed()),
+        outline: makeOutline(),
+        markdown: "",
+        html: "",
+        images: [
+          { id: `img${Date.now()}`, type: "封面图", title: "文章封面占位图", tone: "teal" }
+        ],
+        status: "draft",
+        createdAt: formatDate(new Date())
+      };
+      article.markdown = defaultMarkdown(article, content);
+      article.html = markdownToHtml(article.markdown);
+      db.articles.unshift(article);
+      state.selectedArticleId = article.id;
+      renderAll();
+      setPage("writer");
+      toast("已生成创作任务。");
+    }
+
+    function regenerateArticle() {
+      const article = currentArticle();
+      const content = currentContent();
+      article.title = makeTitle(article.mode, titleSeed());
+      article.outline = makeOutline();
+      article.markdown = defaultMarkdown(article, content, true);
+      article.html = markdownToHtml(article.markdown);
+      renderWriter();
+      syncEditorFromArticle();
+      renderPublish();
+      renderInspector();
+      toast("已用 Mock 内容重新生成。");
+    }
+
+    function saveWriterDraft(showToast = true) {
+      const article = currentArticle();
+      article.title = document.getElementById("articleTitleInput").value.trim() || article.title;
+      article.outline = document.getElementById("articleOutlineInput").value.trim();
+      article.markdown = document.getElementById("articleMarkdownInput").value.trim();
+      article.html = markdownToHtml(article.markdown);
+      article.status = "draft_saved";
+      syncEditorFromArticle();
+      renderPublish();
+      renderInspector();
+      if (showToast) toast("草稿已保存。");
+    }
+
+    function syncEditorFromArticle() {
+      const article = currentArticle();
+      els.markdownEditor.value = article.markdown;
+      els.preview.innerHTML = article.html || markdownToHtml(article.markdown);
+    }
+
+    function saveLayout() {
+      const article = currentArticle();
+      article.markdown = els.markdownEditor.value;
+      article.html = markdownToHtml(article.markdown);
+      article.status = "layout_saved";
+      renderPublish();
+      renderInspector();
+      toast("排版已保存，可前往发布中心导出。");
+    }
+
+    function addPlaceholderImage() {
+      const article = currentArticle();
+      article.images.push({
+        id: `img${Date.now()}`,
+        type: article.images.length === 0 ? "封面图" : "内文图",
+        title: `占位图 ${article.images.length + 1}`,
+        tone: ["teal", "coral", "gray"][article.images.length % 3]
+      });
+      renderImages();
+      renderInspector();
+      toast("已新增占位图。");
+    }
+
+    function insertSnippet(type) {
+      const snippets = {
+        h2: "\n\n## 新的小标题\n这里填写段落正文。\n",
+        red: "==这里是红色强调文字==",
+        product: "\n\n:::product\ntitle: 内容生产模板包\ndesc: 包含选题卡、复盘表和公众号排版模板。\nprice: ¥199\nlink: https://example.com/product\n:::\n"
+      };
+      const textarea = els.markdownEditor;
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const value = textarea.value;
+      textarea.value = value.slice(0, start) + snippets[type] + value.slice(end);
+      textarea.focus();
+      textarea.selectionStart = textarea.selectionEnd = start + snippets[type].length;
+      textarea.dispatchEvent(new Event("input"));
+    }
+
+    async function copyHtml() {
+      const html = wrapAsHtmlDocument(currentArticle().html || markdownToHtml(currentArticle().markdown), currentArticle().title);
+      try {
+        await navigator.clipboard.writeText(html);
+        toast("HTML 已复制。");
+      } catch (error) {
+        const helper = document.createElement("textarea");
+        helper.value = html;
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand("copy");
+        helper.remove();
+        toast("HTML 已复制。");
+      }
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type: `${type};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast(`${filename} 已生成下载。`);
+    }
+
+    function markdownToHtml(markdown) {
+      const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+      const html = [];
+      let paragraph = [];
+      let i = 0;
+
+      function flushParagraph() {
+        if (paragraph.length) {
+          html.push(`<p>${formatInline(paragraph.join("<br>"))}</p>`);
+          paragraph = [];
+        }
+      }
+
+      while (i < lines.length) {
+        const raw = lines[i];
+        const line = raw.trim();
+
+        if (!line) {
+          flushParagraph();
+          i += 1;
+          continue;
+        }
+
+        if (line === ":::product") {
+          flushParagraph();
+          const product = {};
+          i += 1;
+          while (i < lines.length && lines[i].trim() !== ":::") {
+            const [key, ...rest] = lines[i].split(":");
+            if (key && rest.length) product[key.trim()] = rest.join(":").trim();
+            i += 1;
+          }
+          html.push(renderProduct(product));
+          i += 1;
+          continue;
+        }
+
+        if (/^#\s+/.test(line)) {
+          flushParagraph();
+          html.push(`<h1>${formatInline(line.replace(/^#\s+/, ""))}</h1>`);
+          i += 1;
+          continue;
+        }
+
+        if (/^##\s+/.test(line)) {
+          flushParagraph();
+          html.push(`<h2>${formatInline(line.replace(/^##\s+/, ""))}</h2>`);
+          i += 1;
+          continue;
+        }
+
+        const imageMatch = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (imageMatch) {
+          flushParagraph();
+          const alt = escapeHtml(imageMatch[1]);
+          const src = escapeAttr(imageMatch[2]);
+          html.push(`<figure><img src="${src}" alt="${alt}"><figcaption>${alt || "文章配图"}</figcaption></figure>`);
+          i += 1;
+          continue;
+        }
+
+        if (line === "[END]" || line === "---END---") {
+          flushParagraph();
+          html.push(`<div class="end-tag">END</div>`);
+          i += 1;
+          continue;
+        }
+
+        paragraph.push(escapeHtml(raw));
+        i += 1;
+      }
+
+      flushParagraph();
+      return html.join("\n");
+    }
+
+    function formatInline(text) {
+      return text
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/==([^=]+)==/g, `<span class="red-emphasis">$1</span>`)
+        .replace(/&lt;red&gt;(.+?)&lt;\/red&gt;/g, `<span class="red-emphasis">$1</span>`)
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, `<a href="$2" target="_blank" rel="noreferrer">$1</a>`);
+    }
+
+    function renderProduct(product) {
+      const title = escapeHtml(product.title || "商品名称");
+      const desc = escapeHtml(product.desc || "商品说明");
+      const price = escapeHtml(product.price || "查看详情");
+      const link = escapeAttr(product.link || "#");
+      return `
+        <a class="product-card" href="${link}" target="_blank" rel="noreferrer">
+          <span class="product-thumb">CARD</span>
+          <span>
+            <span class="product-name">${title}</span>
+            <span class="product-desc">${desc}</span>
+          </span>
+          <span class="product-price">${price}</span>
+        </a>
+      `;
+    }
+
+    function wrapAsHtmlDocument(bodyHtml, title) {
+      return `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(title)}</title>
+  <style>
+    body{margin:0;background:#eef2f6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;color:#1f2933}
+    article{max-width:680px;margin:0 auto;background:#fff;padding:34px 32px 38px}
+    h1{font-size:25px;line-height:1.38;margin:0 0 22px}h2{font-size:18px;line-height:1.45;margin:30px 0 13px;padding-left:12px;border-left:4px solid #0f9f8f}
+    p{font-size:15px;line-height:1.9;margin:13px 0}strong{font-weight:800}.red-emphasis{color:#e8564a;font-weight:800;background:rgba(232,86,74,.09);padding:0 3px}
+    img{width:100%;border-radius:7px;display:block}.product-card{margin:22px 0;padding:16px;border:1px solid #d8e4ee;border-radius:8px;background:#fbfdff;display:grid;grid-template-columns:68px 1fr auto;gap:14px;align-items:center;color:inherit;text-decoration:none}.product-thumb{width:68px;height:68px;border-radius:7px;background:linear-gradient(145deg,#0f9f8f,#2f6fed);display:grid;place-items:center;color:#fff;font-weight:800}.product-name{display:block;font-weight:800}.product-desc{display:block;color:#66758a;font-size:13px;line-height:1.6}.product-price{color:#e8564a;font-weight:850}.end-tag{width:fit-content;margin:30px auto 0;padding:7px 16px;border-top:1px solid #d5dde5;border-bottom:1px solid #d5dde5;color:#7b8795;font-size:12px}
+  </style>
+</head>
+<body>
+  <article>
+${bodyHtml}
+  </article>
+</body>
+</html>`;
+    }
+
+    function defaultMarkdown(article, content, regenerated = false, topicOverride = null) {
+      const topic = topicOverride || state.topic;
+      const viewpointText = topicOverride ? topic.viewpoints.join("；") : topicSummary("viewpoints");
+      const argumentText = topicOverride ? topic.arguments.join("；") : topicSummary("arguments");
+      const caseText = topicOverride ? topic.cases.join("；") : topicSummary("cases");
+      const prefix = regenerated ? "重新生成版：" : "";
+      return `# ${prefix}${article.title}
+
+## 先说结论
+${viewpointText}
+
+这件事的关键不是把工具用得更复杂，而是先把人的判断放在流程里。**AI可以提升表达效率**，但内容能不能成立，仍然取决于选题是否清晰、案例是否真实、论据是否足够扎实。
+
+## 为什么值得重视
+${argumentText}
+
+如果只追求更快生成，很容易得到一篇顺滑但没有锋芒的文章。真正稳定的内容系统，应该让素材从采集进入内容库，再经过选题、创作、配图、排版和发布。
+
+![AI内容工作流](${svgImage})
+
+## 一个可执行案例
+${caseText}
+
+这说明内容生产不是一次性写作，而是一条可以被管理的流水线。把观点、论据、案例、工具和金句拆出来，后续每一次创作都会更快。
+
+这里有一个需要特别强调的判断：==人负责决定什么值得说，AI负责把话说得更清楚。==
+
+:::product
+title: AI内容生产模板包
+desc: 包含选题卡、素材库字段、公众号排版模板和复盘清单。
+price: ¥199
+link: https://example.com/product
+:::
+
+更多方法可以查看[原始素材](${content.url})。
+
+---END---`;
+    }
+
+    function makeOutline() {
+      return `一、先说结论：${topicSummary("viewpoints")}
+二、论据展开：${topicSummary("arguments")}
+三、案例说明：${topicSummary("cases")}
+四、给出行动建议和排版导出`;
+    }
+
+    function makeTitle(mode, viewpoint) {
+      if (mode === "情绪输出") return "为什么你越想用AI提效，越应该先管住选题";
+      if (mode === "故事输出") return "我把AI写作流程拆开后，才发现真正费时间的不是写";
+      if (mode === "案例输出") return "一个内容团队如何用AI把创作流程跑顺";
+      return viewpoint.replace(/[。！？]$/, "");
+    }
+
+    function currentContent() {
+      return db.contents.find((item) => item.id === state.selectedContentId) || db.contents[0];
+    }
+
+    function currentArticle() {
+      return db.articles.find((item) => item.id === state.selectedArticleId) || db.articles[0];
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("active");
+    }
+
+    function closeModals() {
+      document.querySelectorAll(".modal").forEach((modal) => modal.classList.remove("active"));
+    }
+
+    function toast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 2200);
+    }
+
+    function formatDate(date) {
+      const pad = (num) => String(num).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value).replace(/`/g, "&#096;");
+    }
+
+    init();
+  </script>
+</body>
+</html>
